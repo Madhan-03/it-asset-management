@@ -7,6 +7,34 @@ const API_URL =
 
 console.log("🔗 API_URL:", API_URL);
 
+const safeStorage = {
+  _memoryStore: {},
+  getItem(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (e) {
+      console.warn(`localStorage blocked. Using memory fallback for: ${key}`);
+      return this._memoryStore[key] || null;
+    }
+  },
+  setItem(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch (e) {
+      console.warn(`localStorage blocked. Saving to memory for: ${key}`);
+      this._memoryStore[key] = value;
+    }
+  },
+  removeItem(key) {
+    try {
+      window.localStorage.removeItem(key);
+    } catch (e) {
+      console.warn(`localStorage blocked. Removing from memory: ${key}`);
+      delete this._memoryStore[key];
+    }
+  },
+};
+
 // State Management
 let currentUser = null;
 let token = null;
@@ -289,8 +317,9 @@ async function handleLogin(e) {
       designation: data.designation,
     };
 
-    localStorage.setItem("token", token);
-    localStorage.setItem("user", JSON.stringify(currentUser));
+    // CHANGED TO SAFE STORAGE HERE
+    safeStorage.setItem("token", token);
+    safeStorage.setItem("user", JSON.stringify(currentUser));
 
     showToast("Login successful!", "success");
     initializeApp();
@@ -387,8 +416,9 @@ async function handleSignup(e) {
 
 function handleLogout() {
   stopNotificationPolling();
-  localStorage.removeItem("token");
-  localStorage.removeItem("user");
+  // CHANGED TO SAFE STORAGE HERE
+  safeStorage.removeItem("token");
+  safeStorage.removeItem("user");
   token = null;
   currentUser = null;
   document.getElementById("loginPage").classList.add("active");
