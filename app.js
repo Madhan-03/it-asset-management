@@ -460,6 +460,19 @@ function navigateTo(page) {
 
   currentPage = page;
 
+  // ==========================================
+  // FIX APPLIED: Close mobile sidebar on navigation
+  // ==========================================
+  const sidebar = document.querySelector(".sidebar");
+  const overlay = document.querySelector(".sidebar-overlay");
+
+  if (sidebar && sidebar.classList.contains("open")) {
+    sidebar.classList.remove("open");
+  }
+  if (overlay && overlay.classList.contains("active")) {
+    overlay.classList.remove("active");
+  }
+
   setTimeout(() => {
     switch (page) {
       case "dashboard":
