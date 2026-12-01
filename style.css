@@ -1196,6 +1196,36 @@ a {
   color: var(--text-primary);
 }
 
+/* Blinking Ring around the Bell Icon */
+.notification-badge:has(.badge.has-notifications)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid var(--primary-500);
+  animation: pulseRing 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+  pointer-events: none;
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+
+/* The Red Badge Number */
 .notification-badge .badge {
   position: absolute;
   top: 2px;
@@ -1209,21 +1239,29 @@ a {
   text-align: center;
   font-weight: 700;
   box-shadow: 0 0 0 2px var(--bg-surface);
+  z-index: 2;
 }
 
 .notification-badge .badge.has-notifications {
-  animation: notificationPulse 2s infinite;
+  animation: bounceBadge 2s infinite;
 }
 
-@keyframes notificationPulse {
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.15);
-  }
+@keyframes bounceBadge {
+  0%,
   100% {
-    transform: scale(1);
+    transform: translateY(0);
+  }
+  10% {
+    transform: translateY(-3px);
+  }
+  20% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-2px);
+  }
+  40% {
+    transform: translateY(0);
   }
 }
 
@@ -1270,16 +1308,18 @@ a {
   }
 }
 
+/* Dropdown Container */
 .notification-dropdown {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 12px);
   right: 0;
-  width: 380px;
-  max-height: 460px;
+  width: 400px;
+  max-height: 500px;
   background: var(--bg-surface);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-2xl);
-  border: 1px solid var(--border-color);
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.15),
+    0 0 0 1px var(--border-color);
   display: none;
   overflow: hidden;
   z-index: 1000;
@@ -1287,13 +1327,13 @@ a {
 
 .notification-dropdown.show {
   display: block;
-  animation: slideDownFade 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: slideDownFade 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @keyframes slideDownFade {
   from {
     opacity: 0;
-    transform: translateY(-8px) scale(0.98);
+    transform: translateY(-10px) scale(0.98);
   }
   to {
     opacity: 1;
@@ -1304,13 +1344,15 @@ a {
 @media (max-width: 480px) {
   .notification-dropdown {
     width: calc(100vw - 24px);
-    right: -60px;
-    max-width: 340px;
+    right: -50px;
+    max-width: 360px;
+    top: calc(100% + 8px);
   }
 }
 
+/* Dropdown Header */
 .notification-header {
-  padding: 14px 16px;
+  padding: 16px 20px;
   border-bottom: 1px solid var(--border-color);
   display: flex;
   justify-content: space-between;
@@ -1322,8 +1364,8 @@ a {
 }
 
 .notification-header span {
-  font-weight: 600;
-  font-size: 14px;
+  font-weight: 700;
+  font-size: 16px;
   color: var(--text-primary);
 }
 
@@ -1331,111 +1373,181 @@ a {
   background: none;
   border: none;
   color: var(--primary-600);
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
-  font-weight: 500;
-  padding: 4px 10px;
-  border-radius: var(--radius-xs);
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
   transition: var(--transition);
 }
 
 .mark-all-read:hover {
   background: var(--bg-surface-alt);
+  text-decoration: underline;
 }
 
+/* List Container */
 .notification-list {
-  max-height: 380px;
+  max-height: 420px;
   overflow-y: auto;
-  padding: 4px 0;
+  padding: 0;
 }
 
+/* Custom Scrollbar for Notification List */
+.notification-list::-webkit-scrollbar {
+  width: 4px;
+}
+.notification-list::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: var(--radius-full);
+}
+
+/* Individual Notification Item */
 .notification-item {
-  padding: 12px 16px;
+  padding: 16px 20px;
   border-bottom: 1px solid var(--border-color);
   cursor: pointer;
   transition: var(--transition);
   display: flex;
-  gap: 12px;
+  gap: 14px;
   align-items: flex-start;
+  position: relative;
+}
+
+.notification-item:last-child {
+  border-bottom: none;
 }
 
 .notification-item:hover {
   background: var(--bg-surface-alt);
 }
+
+/* Unread Indicator (Dot & Left Border) */
 .notification-item.unread {
   background: rgba(59, 130, 246, 0.04);
-  border-left: 3px solid var(--primary-500);
 }
 .notification-item.unread:hover {
   background: rgba(59, 130, 246, 0.08);
 }
 
+/* Unread Blue Dot */
+.notification-item.unread::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 20px;
+  transform: translateY(-50%);
+  width: 8px;
+  height: 8px;
+  background: var(--primary-500);
+  border-radius: 50%;
+}
+
+/* Icon */
 .notification-icon {
-  width: 36px;
-  height: 36px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .notification-icon.request {
-  background: rgba(245, 158, 11, 0.1);
+  background: rgba(245, 158, 11, 0.15);
   color: #d97706;
 }
 .notification-icon.approved {
-  background: rgba(59, 130, 246, 0.1);
+  background: rgba(59, 130, 246, 0.15);
   color: var(--primary-600);
 }
 .notification-icon.resolved {
-  background: rgba(16, 185, 129, 0.1);
+  background: rgba(16, 185, 129, 0.15);
   color: var(--success);
 }
 
+/* Text Content */
 .notification-content {
   flex: 1;
   min-width: 0;
+  padding-right: 10px;
 }
+
 .notification-content .title {
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-primary);
+  margin-bottom: 4px;
 }
+
 .notification-content .message {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-secondary);
   margin-top: 2px;
   word-wrap: break-word;
+  line-height: 1.4;
 }
+
 .notification-content .time {
   font-size: 11px;
   color: var(--text-muted);
-  margin-top: 4px;
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
+/* Delete Button */
 .delete-notification {
   background: none;
   border: none;
   color: var(--text-muted);
   cursor: pointer;
-  padding: 4px;
-  border-radius: var(--radius-xs);
+  padding: 6px;
+  border-radius: 50%;
   transition: var(--transition);
-  font-size: 12px;
+  font-size: 14px;
   flex-shrink: 0;
+  opacity: 0;
+  z-index: 10;
+}
+
+.notification-item:hover .delete-notification {
+  opacity: 1;
 }
 
 .delete-notification:hover {
-  background: rgba(239, 68, 68, 0.08);
+  background: rgba(239, 68, 68, 0.1);
   color: var(--danger);
 }
+
+/* Fix for mobile so delete button is always visible if screen is small */
+@media (max-width: 768px) {
+  .delete-notification {
+    opacity: 1;
+    padding: 8px;
+  }
+}
+
 .empty-notifications {
   text-align: center;
-  padding: 30px 20px;
+  padding: 40px 20px;
   color: var(--text-muted);
   font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.empty-notifications::before {
+  content: "\f0f3"; /* Bell icon */
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  font-size: 32px;
+  color: var(--border-color);
 }
 
 /* ========================================
@@ -2307,12 +2419,11 @@ tbody tr:last-child td {
 
 .reports-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr); /* Forces 4 equal columns on desktop */
+  grid-template-columns: repeat(4, 1fr);
   gap: 20px;
   align-items: stretch;
 }
 
-/* Tablet (Landscape) - 2 columns */
 @media (max-width: 1024px) {
   .reports-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -2320,7 +2431,6 @@ tbody tr:last-child td {
   }
 }
 
-/* Mobile - 1 column */
 @media (max-width: 640px) {
   .reports-grid {
     grid-template-columns: 1fr;
@@ -2342,7 +2452,7 @@ tbody tr:last-child td {
   justify-content: space-between;
   text-align: center;
   height: 100%;
-  min-height: 280px; /* Adjusted height for 4-across layout */
+  min-height: 280px;
   width: 100%;
   box-sizing: border-box;
 }
@@ -2392,7 +2502,7 @@ tbody tr:last-child td {
 
 .report-card .btn-primary {
   width: 100%;
-  max-width: 160px; /* Slightly narrower for 4-across */
+  max-width: 160px;
   justify-content: center;
   margin-top: auto;
   flex-shrink: 0;
@@ -2476,6 +2586,7 @@ tbody tr:last-child td {
   box-shadow: var(--shadow-2xl);
   display: flex;
   flex-direction: column;
+  position: relative;
 }
 
 @media (max-width: 480px) {
@@ -3184,5 +3295,118 @@ tbody tr:last-child td {
   }
   .login-form-container {
     padding: 20px;
+  }
+}
+
+/* ========================================
+   EXTREME OVERRIDE FOR MOBILE MODALS
+   ======================================== */
+@media (max-width: 768px) {
+  /* Remove all padding from the modal background overlay */
+  .modal {
+    padding: 0 !important;
+  }
+
+  /* Use CSS Grid to completely lock the layout */
+  .modal-content {
+    width: calc(100vw - 24px) !important;
+    max-width: 100% !important;
+    max-height: 85dvh !important;
+    margin: 12px auto !important;
+    overflow: hidden !important;
+    border-radius: var(--radius-lg) !important;
+    display: grid !important;
+    grid-template-rows: auto 1fr auto !important;
+  }
+
+  /* Lock the header */
+  .modal-header {
+    grid-row: 1 !important;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0 !important;
+    background: var(--bg-surface) !important;
+    z-index: 2;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  /* ONLY the body scrolls */
+  .modal-body {
+    grid-row: 2 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 16px 20px !important;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 24px !important;
+  }
+
+  /* Lock the footer */
+  .modal-footer {
+    grid-row: 3 !important;
+    position: static !important;
+    padding: 16px 20px calc(20px + env(safe-area-inset-bottom)) 20px !important;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg) !important;
+    box-shadow: none !important;
+    background: var(--bg-surface-alt) !important;
+    border-top: 1px solid var(--border-color) !important;
+  }
+
+  /* Make buttons fill the footer width */
+  .modal-footer button {
+    width: 100% !important;
+    justify-content: center !important;
+    margin-bottom: 8px !important; /* Add spacing between stacked buttons */
+  }
+
+  /* --- BUTTON STYLING FIXES --- */
+
+  /* 1. Close (X) Button Top Right */
+  .modal-close {
+    border: 1px solid var(--border-color) !important;
+    background: var(--bg-surface-alt) !important;
+    color: var(--text-secondary) !important;
+    border-radius: 50% !important; /* Perfect circle */
+    width: 32px !important;
+    height: 32px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: var(--transition) !important;
+  }
+  .modal-close:hover {
+    background: var(--danger) !important;
+    color: white !important;
+    border-color: var(--danger) !important;
+  }
+
+  /* 2. Primary Buttons (Save, Create, Confirm) */
+  .modal-footer .btn-primary,
+  .modal-footer button[type="submit"] {
+    background: var(--primary-600) !important;
+    color: white !important;
+    border: 1px solid var(--primary-500) !important;
+    border-radius: var(--radius-sm) !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
+    font-weight: 600 !important;
+  }
+  .modal-footer .btn-primary:hover,
+  .modal-footer button[type="submit"]:hover {
+    background: var(--primary-700) !important;
+  }
+
+  /* 3. Secondary/Cancel Buttons */
+  .modal-footer .btn-secondary,
+  .modal-footer .btn-danger,
+  .modal-footer button:not(.btn-primary):not([type="submit"]) {
+    background: transparent !important; /* Clear background */
+    color: var(--text-secondary) !important;
+    border: 1px solid var(--border-color) !important; /* Visible border */
+    border-radius: var(--radius-sm) !important;
+    box-shadow: none !important;
+    font-weight: 500 !important;
+  }
+  .modal-footer .btn-secondary:hover,
+  .modal-footer button:not(.btn-primary):not([type="submit"]):hover {
+    background: var(--bg-surface) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--text-muted) !important;
   }
 }
