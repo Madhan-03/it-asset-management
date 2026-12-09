@@ -2356,8 +2356,16 @@ tbody tr:last-child td {
 .action-buttons {
   display: flex;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap; /* THIS IS THE FIX: Forces them in one line */
   align-items: center;
+  justify-content: flex-start;
+  white-space: nowrap;
+}
+
+/* Optional: Ensure the table cell itself doesn't shrink the buttons */
+td:last-child {
+  white-space: nowrap;
+  width: 1%; /* Forces the column to be as narrow as the content inside */
 }
 
 .action-btn {
@@ -3409,4 +3417,82 @@ tbody tr:last-child td {
     color: var(--text-primary) !important;
     border-color: var(--text-muted) !important;
   }
+}
+
+/* ========================================
+   PASSWORD TOGGLE EYE ICON
+   ======================================== */
+.password-wrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+/* Ensure the input has space on the right so text doesn't hide behind the icon */
+.password-wrapper input {
+  padding-right: 44px !important;
+  width: 100%;
+}
+
+/* Position the eye icon absolutely inside the wrapper */
+.password-wrapper .toggle-password {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 15px;
+  transition: var(--transition);
+  z-index: 10;
+  /* Prevent text selection when clicking the icon rapidly */
+  user-select: none;
+}
+
+.password-wrapper .toggle-password:hover {
+  color: var(--primary-600);
+}
+
+[data-theme="dark"] .password-wrapper .toggle-password:hover {
+  color: var(--primary-400);
+}
+
+/* ========================================
+   FORCE CANCEL BUTTON TO ALWAYS BE VISIBLE
+   ======================================== */
+
+/* 1. Base styling (Light Mode) */
+.modal-footer .btn-secondary,
+.modal-footer button:not(.btn-primary):not([type="submit"]) {
+  background: var(--bg-surface-alt) !important; /* Solid background */
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-sm) !important; /* Round corners */
+  color: var(--text-secondary) !important;
+  padding: 10px 20px !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* 2. Dark Mode override - Make it POP */
+[data-theme="dark"] .modal-footer .btn-secondary,
+[data-theme="dark"] .modal-footer button:not(.btn-primary):not([type="submit"]) {
+  background: #1e293b !important; /* Distinct dark grey */
+  border: 1px solid #475569 !important; /* Bright visible border */
+  color: #f1f5f9 !important; /* White text */
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* 3. Hover effects */
+.modal-footer .btn-secondary:hover,
+.modal-footer button:not(.btn-primary):not([type="submit"]):hover {
+  background: var(--bg-surface) !important;
+  border-color: var(--text-muted) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .modal-footer .btn-secondary:hover,
+[data-theme="dark"] .modal-footer button:not(.btn-primary):not([type="submit"]):hover {
+  background: #334155 !important;
+  border-color: #64748b !important;
+  color: #ffffff !important;
 }
