@@ -1306,7 +1306,7 @@ function renderEmployeesTable(data) {
       <td>${emp.designation || "-"}</td>
       <td>${emp.email}</td>
       <td>
-        <div class="action-buttons">
+                <div class="action-buttons">
           ${
             isAdmin
               ? `
@@ -1350,9 +1350,12 @@ function showAddEmployeeModal() {
         <label>Email *</label>
         <input type="email" id="empEmail" required>
       </div>
-      <div class="form-group">
+            <div class="form-group">
         <label>Password *</label>
-        <input type="password" id="empPassword" required>
+        <div class="password-wrapper">
+          <input type="password" id="empPassword" required>
+          <i class="fas fa-eye toggle-password" onclick="togglePasswordVisibility('empPassword', this)"></i>
+        </div>
       </div>
       <div class="form-group">
         <label>Role</label>
@@ -1423,7 +1426,10 @@ async function editEmployee(id) {
       </div>
       <div class="form-group">
         <label>Password (leave blank to keep current)</label>
-        <input type="password" id="empPassword" placeholder="Enter new password">
+        <div class="password-wrapper">
+          <input type="password" id="empPassword" placeholder="Enter new password">
+          <i class="fas fa-eye toggle-password" onclick="togglePasswordVisibility('empPassword', this)"></i>
+        </div>
       </div>
       <div class="form-group">
         <label>Role</label>
@@ -3388,15 +3394,24 @@ function editProfile() {
         <h4 style="margin-bottom: 16px; color: var(--text-primary);">Change Password</h4>
         <div class="form-group">
           <label>Current Password *</label>
-          <input type="password" id="editCurrentPassword" placeholder="Enter your current password" required>
+          <div class="password-wrapper">
+            <input type="password" id="editCurrentPassword" placeholder="Enter your current password" required>
+            <i class="fas fa-eye toggle-password" onclick="togglePasswordVisibility('editCurrentPassword', this)"></i>
+          </div>
         </div>
         <div class="form-group">
           <label>New Password *</label>
-          <input type="password" id="editPassword" placeholder="Enter new password (min 6 characters)" required minlength="6">
+          <div class="password-wrapper">
+            <input type="password" id="editPassword" placeholder="Enter new password (min 6 characters)" required minlength="6">
+            <i class="fas fa-eye toggle-password" onclick="togglePasswordVisibility('editPassword', this)"></i>
+          </div>
         </div>
         <div class="form-group">
           <label>Confirm New Password *</label>
-          <input type="password" id="editConfirmPassword" placeholder="Confirm new password" required>
+          <div class="password-wrapper">
+            <input type="password" id="editConfirmPassword" placeholder="Confirm new password" required>
+            <i class="fas fa-eye toggle-password" onclick="togglePasswordVisibility('editConfirmPassword', this)"></i>
+          </div>
         </div>
       </div>
       <div id="profileEditError" class="error-message" style="display:none;"></div>
@@ -4814,3 +4829,55 @@ function viewAllocation(id) {
   `;
   showModal("Allocation Details", html);
 }
+
+// ===== PASSWORD VISIBILITY TOGGLE =====
+function togglePasswordVisibility(inputId, iconElement) {
+  const input = document.getElementById(inputId);
+
+  if (input && iconElement) {
+    // Toggle the type attribute between password and text
+    const type =
+      input.getAttribute("type") === "password" ? "text" : "password";
+    input.setAttribute("type", type);
+
+    // Toggle the FontAwesome eye icons
+    if (type === "text") {
+      iconElement.classList.remove("fa-eye");
+      iconElement.classList.add("fa-eye-slash");
+    } else {
+      iconElement.classList.remove("fa-eye-slash");
+      iconElement.classList.add("fa-eye");
+    }
+  }
+}
+
+// ==========================================
+// DEFINITIVE MOBILE SIDEBAR CLOSE FIX
+// ==========================================
+document.addEventListener("click", function (e) {
+  // 1. Check if the clicked element (or its parent) is a sidebar navigation item
+  const navItem = e.target.closest(".nav-item");
+
+  if (navItem) {
+    // 2. Get the page name from the data attribute
+    const pageName = navItem.dataset.page;
+
+    if (pageName) {
+      // 3. Instantly force the mobile sidebar and overlay to close
+      const sidebar = document.querySelector(".sidebar");
+      const overlay = document.querySelector(".sidebar-overlay");
+
+      if (sidebar) sidebar.classList.remove("open");
+      if (overlay) overlay.classList.remove("active");
+
+      // 4. Stop the browser from trying to follow any default link behavior
+      e.preventDefault();
+
+      // 5. Trigger your existing navigation function
+      // (This will load the correct page data)
+      setTimeout(() => {
+        navigateTo(pageName);
+      }, 10);
+    }
+  }
+});
